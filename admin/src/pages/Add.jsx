@@ -30,10 +30,10 @@ const Add = ({token}) => {
             formData.append("name",name)
             formData.append("description",description)
             formData.append("price",price)
-            formData.append("category",category) 
-            formData.append("subCategory",subCategory) 
-            formData.append("bestseller",bestseller) 
-            formData.append("sizes",JSON.stringify(sizes)) 
+            formData.append("category",category)
+            formData.append("subCategory",subCategory)
+            formData.append("bestseller",bestseller)
+            formData.append("sizes",JSON.stringify(sizes))
 
             image1 && formData.append("image1",image1)
             image2 && formData.append("image2",image2)
@@ -127,19 +127,19 @@ const Add = ({token}) => {
         <p className='mb-2'>Product Sizes</p>
         <div className='flex gap-3'>
             <div onClick={()=> setSizes(prev => prev.includes("S") ? prev.filter(item => item !=="S") : [...prev,"S"])}>
-                <p className={`${sizes.includes("S") ? "bg-pink-100" : "bg-slate-200"} px-3 py-1 cursor-pointer`}>S</p>
+                <p className={`${sizes.includes("S") ? "bg-secondary text-white" : "bg-primary text-textColor"} px-3 py-1 cursor-pointer rounded`}>S</p>
             </div>
             <div onClick={()=> setSizes(prev => prev.includes("M") ? prev.filter(item => item !=="M") : [...prev,"M"])}>
-                <p className={`${sizes.includes("M") ? "bg-pink-100" : "bg-slate-200"} px-3 py-1 cursor-pointer`}>M</p>
+                <p className={`${sizes.includes("M") ? "bg-secondary text-white" : "bg-primary text-textColor"} px-3 py-1 cursor-pointer rounded`}>M</p>
             </div>
             <div onClick={()=> setSizes(prev => prev.includes("L") ? prev.filter(item => item !=="L") : [...prev,"L"])}>
-                <p className={`${sizes.includes("L") ? "bg-pink-100" : "bg-slate-200"} px-3 py-1 cursor-pointer`}>L</p>
+                <p className={`${sizes.includes("L") ? "bg-secondary text-white" : "bg-primary text-textColor"} px-3 py-1 cursor-pointer rounded`}>L</p>
             </div>
             <div onClick={()=> setSizes(prev => prev.includes("XL") ? prev.filter(item => item !=="XL") : [...prev,"XL"])}>
-                <p className={`${sizes.includes("XL") ? "bg-pink-100" : "bg-slate-200"} px-3 py-1 cursor-pointer`}>XL</p>
+                <p className={`${sizes.includes("XL") ? "bg-secondary text-white" : "bg-primary text-textColor"} px-3 py-1 cursor-pointer rounded`}>XL</p>
             </div>
             <div onClick={()=> setSizes(prev => prev.includes("XXL") ? prev.filter(item => item !=="XXL") : [...prev,"XXL"])}>
-                <p className={`${sizes.includes("XXL") ? "bg-pink-100" : "bg-slate-200"} px-3 py-1 cursor-pointer`}>XXL</p>
+                <p className={`${sizes.includes("XXL") ? "bg-secondary text-white" : "bg-primary text-textColor"} px-3 py-1 cursor-pointer rounded`}>XXL</p>
             </div>
         </div>
     </div>

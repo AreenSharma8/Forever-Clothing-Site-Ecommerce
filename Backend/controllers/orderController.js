@@ -221,4 +221,48 @@ const updateStatus = async (req, res) => {
     }
 };
 
-export { verifyRazorPay, verifyStripe, placeOrder, placeOrderStripe, placeOrderRazorPay, allOrders, userOrders, updateStatus };
+const getSalesData = async (req, res) => {
+    try {
+        const { period } = req.query; // 'day', 'week', 'month', 'year'
+
+        const orders = await orderModel.find({ payment: true }); // Only paid orders
+
+        const salesData = {};
+
+        orders.forEach(order => {
+            const date = new Date(order.date);
+            let key;
+
+            if (period === 'day') {
+                key = date.toISOString().split('T')[0]; // YYYY-MM-DD
+            } else if (period === 'week') {
+                const weekStart = new Date(date);
+                weekStart.setDate(date.getDate() - date.getDay());
+                key = weekStart.toISOString().split('T')[0];
+            } else if (period === 'month') {
+                key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+            } else if (period === 'year') {
+                key = date.getFullYear().toString();
+            } else {
+                key = date.toISOString().split('T')[0]; // default to day
+            }
+
+            if (!salesData[key]) {
+                salesData[key] = 0;
+            }
+            salesData[key] += order.amount;
+        });
+
+        const sortedData = Object.keys(salesData).sort().map(key => ({
+            date: key,
+            sales: salesData[key]
+        }));
+
+        res.json({ success: true, salesData: sortedData });
+    } catch (error) {
+        console.log(error);
+        res.json({ success: false, message: error.message });
+    }
+};
+
+export { verifyRazorPay, verifyStripe, placeOrder, placeOrderStripe, placeOrderRazorPay, allOrders, userOrders, updateStatus, getSalesData };

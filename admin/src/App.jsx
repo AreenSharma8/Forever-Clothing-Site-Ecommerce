@@ -5,6 +5,7 @@ import { Routes, Route } from 'react-router-dom'
 import List from './pages/List'
 import Add from './pages/Add'
 import Orders from './pages/Orders'
+import Dashboard from './pages/Dashboard'
 import Login from './components/Login'
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -21,18 +22,19 @@ const App = () => {
   },[token])
 
   return (
-    <div className='bg-gray-50 min-h-screen'>
+    <div className='bg-primary min-h-screen'>
       <ToastContainer />
       { token === "" 
       ? 
       <Login setToken={setToken} /> 
       : <>
         <Navbar setToken={setToken} />
-        <hr />
+        <hr className='border-secondary' />
         <div className='flex w-full'>
           <Sidebar />
-          <div className='w-[70%] mx-auto ml-[max(5vw,25px)] my-8 text-gray-600 text-base'>
+          <div className='w-[70%] mx-auto ml-[max(5vw,25px)] my-8 text-textColor text-base'>
           <Routes>
+            <Route path='/' element={<Dashboard token={token} />}></Route>
             <Route path='/add' element={<Add token={token} />}></Route>
             <Route path='/list' element={<List token={token} />}></Route>
             <Route path='/orders' element={<Orders token={token} />}></Route>

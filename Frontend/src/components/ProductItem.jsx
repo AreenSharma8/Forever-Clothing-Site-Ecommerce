@@ -3,7 +3,7 @@ import { ShopContext } from '../context/ShopContext'
 import { Link } from 'react-router-dom'
 import { assets } from '../assets/assets'
 
-const ProductItem = ({ id, image, name, price, mrp, discount, rating }) => {
+const ProductItem = ({ id, image, name, price, rating }) => {
   const { currency } = useContext(ShopContext)
 
   const renderStars = (rating = 0) => {
@@ -51,16 +51,8 @@ const ProductItem = ({ id, image, name, price, mrp, discount, rating }) => {
         {renderStars(rating)}
       </div>
 
-      {/* Price and Discount */}
-      <div className="flex items-center gap-2">
-        <span className="text-lg font-bold">{currency}{price}</span>
-        {mrp && (
-          <span className="text-sm line-through text-gray-400">M.R.P: {currency}{mrp}</span>
-        )}
-        {discount && (
-          <span className="text-sm text-green-600 font-semibold">({discount}% off)</span>
-        )}
-      </div>
+      {/* Price */}
+      <p className='text-sm font-medium'>{currency}{price}</p>
     </Link>
   )
 }
