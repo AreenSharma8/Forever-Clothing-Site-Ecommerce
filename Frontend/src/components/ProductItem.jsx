@@ -3,16 +3,14 @@ import { ShopContext } from '../context/ShopContext'
 import { Link } from 'react-router-dom'
 import { assets } from '../assets/assets'
 
-// Now accepting mrp, discount, and rating as props
 const ProductItem = ({ id, image, name, price, mrp, discount, rating }) => {
   const { currency } = useContext(ShopContext)
 
-  // Render star ratings (0-5, including half stars)
   const renderStars = (rating = 0) => {
     const stars = []
     for (let i = 1; i <= 5; i++) {
       if (rating >= i) {
-        stars.push(<span key={i} className="text-orange-400 text-base">&#9733;</span>) // full star
+        stars.push(<span key={i} className="text-orange-400 text-base">&#9733;</span>)
       } else if (rating >= i - 0.5) {
         stars.push(
           <span key={i} className="text-orange-400 text-base">
@@ -28,7 +26,7 @@ const ProductItem = ({ id, image, name, price, mrp, discount, rating }) => {
           </span>
         )
       } else {
-        stars.push(<span key={i} className="text-gray-300 text-base">&#9733;</span>) // empty star
+        stars.push(<span key={i} className="text-gray-300 text-base">&#9733;</span>)
       }
     }
     return stars
@@ -36,16 +34,24 @@ const ProductItem = ({ id, image, name, price, mrp, discount, rating }) => {
 
   return (
     <Link className='text-gray-700 cursor-pointer' to={`/product/${id}`}>
-      <div className='overflow-hidden'>
-        <img className='hover:scale-110 transition ease-in-out' src={image[0]} alt="" />
+      {/* Image Container */}
+      <div className="w-full h-64 md:h-72 flex items-center justify-center overflow-hidden bg-gray-50 rounded-lg">
+        <img
+          src={image[0]}
+          alt={name}
+          className="max-w-full max-h-full object-contain transition-transform duration-300 ease-in-out hover:scale-105"
+        />
       </div>
-      {/* Product name on its own line */}
+
+      {/* Product Name */}
       <p className='pt-3 pb-1 text-sm'>{name}</p>
-      {/* Ratings row on its own line */}
+
+      {/* Ratings */}
       <div className="flex items-center pb-1">
         {renderStars(rating)}
       </div>
-      {/* Price row with MRP and discount, all on one line */}
+
+      {/* Price and Discount */}
       <div className="flex items-center gap-2">
         <span className="text-lg font-bold">{currency}{price}</span>
         {mrp && (

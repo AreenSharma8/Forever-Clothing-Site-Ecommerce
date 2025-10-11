@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react'
-import { assets } from '../assets/assets'
+import React, { useState, useEffect, useCallback } from 'react';
+import { assets } from '../assets/assets';
 
 const Hero = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -38,17 +38,12 @@ const Hero = () => {
     setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
   };
 
-  // Auto-play functionality
   useEffect(() => {
     let intervalId;
     if (isAutoPlaying) {
-      intervalId = setInterval(nextSlide, 2000);
+      intervalId = setInterval(nextSlide, 2500);
     }
-    return () => {
-      if (intervalId) {
-        clearInterval(intervalId);
-      }
-    };
+    return () => clearInterval(intervalId);
   }, [isAutoPlaying, nextSlide]);
 
   const handleManualNavigation = (index) => {
@@ -56,85 +51,58 @@ const Hero = () => {
     setCurrentSlide(index);
   };
 
-  const handleMouseEnter = () => {
-    setIsAutoPlaying(false);
-  };
-
-  const handleMouseLeave = () => {
-    setIsAutoPlaying(true);
-  };
-
   return (
     <div 
-      className="relative w-full overflow-hidden"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      className="relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen overflow-hidden"
+      style={{ marginTop: 0, marginBottom: 0 }}
     >
-      <div
-        className={`relative w-full ${slides[currentSlide].bgColor} flex flex-col-reverse sm:flex-row transition-colors duration-700`}
-        style={{ minHeight: '320px', height: 'auto' }}
-      >
-        {/* Navigation Arrows */}
-        <button 
-          onClick={prevSlide}
-          className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/30 hover:bg-white/50 rounded-full p-2 z-10"
-          aria-label="Previous slide"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="white" className="w-6 h-6">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-          </svg>
-        </button>
-        <button 
-          onClick={nextSlide}
-          className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/30 hover:bg-white/50 rounded-full p-2 z-10"
-          aria-label="Next slide"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="white" className="w-6 h-6">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-          </svg>
-        </button>
-
-        {/* Left side content */}
-        <div className="flex-1 flex items-center justify-center sm:justify-start px-4 sm:pl-16 py-6 sm:py-0">
-          <div className="text-white space-y-3 max-w-xl w-full">
-            <h1 className="text-3xl sm:text-6xl font-bold tracking-tight leading-tight">{slides[currentSlide].title}</h1>
-            <p className="text-lg sm:text-2xl font-light">{slides[currentSlide].subtitle}</p>
-            <div className="bg-white text-secondary px-4 sm:px-6 py-2 sm:py-3 rounded-lg inline-block font-semibold text-base sm:text-lg">
-              {slides[currentSlide].discount}
-            </div>
-          </div>
-        </div>
-
-        {/* Right side image - Fixed aspect ratio */}
-        <div className="w-full sm:w-[45%] h-48 sm:h-auto bg-pink-100 relative overflow-hidden flex-shrink-0">
+      <div className={`flex flex-col md:flex-row ${slides[currentSlide].bgColor} transition-all duration-700`}>
+        
+        {/* Left Image */}
+        <div className="w-full md:w-1/2 h-[50vh] md:h-[80vh]">
           <img
             src={slides[currentSlide].image}
             alt="Hero"
-            className="w-full h-full object-cover transition-transform duration-700"
-            style={{
-              clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0% 100%)',
-              position: 'absolute',
-              inset: 0
-            }}
+            className="w-full h-full object-cover"
           />
         </div>
 
-        {/* Dots navigation */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+        {/* Right Content */}
+        <div className="w-full md:w-1/2 flex flex-col justify-center items-center md:items-start p-6 md:p-12 text-white text-center md:text-left">
+          <h1 className="text-3xl md:text-5xl font-bold leading-tight">{slides[currentSlide].title}</h1>
+          <p className="text-lg md:text-2xl mt-2">{slides[currentSlide].subtitle}</p>
+          <div className="bg-white text-secondary px-4 py-2 rounded-lg mt-4 font-semibold">
+            {slides[currentSlide].discount}
+          </div>
+        </div>
+
+        {/* Arrows & Dots */}
+        <button 
+          onClick={prevSlide} 
+          className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/30 hover:bg-white/50 rounded-full p-2"
+        >
+          ❮
+        </button>
+        <button 
+          onClick={nextSlide} 
+          className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/30 hover:bg-white/50 rounded-full p-2"
+        >
+          ❯
+        </button>
+
+        {/* Navigation Dots */}
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
           {slides.map((_, index) => (
             <button
               key={index}
               onClick={() => handleManualNavigation(index)}
-              className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                index === currentSlide ? 'bg-white w-4' : 'bg-white/50'
-              }`}
-              aria-label={`Go to slide ${index + 1}`}
+              className={`w-2 h-2 rounded-full ${index === currentSlide ? 'bg-white w-4' : 'bg-white/50'}`}
             />
           ))}
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Hero
+export default Hero;

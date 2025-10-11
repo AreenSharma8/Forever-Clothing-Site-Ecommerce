@@ -18,11 +18,14 @@ connectCloudinary();
 app.use(express.json());
 app.use(cors());
 
+import addressRouter from './routes/addressRoute.js';
+
 // API Endpoints
 app.use('/api/user', userRouter)
 app.use('/api/product', productRouter)
 app.use('/api/cart', cartRouter)
 app.use('/api/order', orderRouter)
+app.use('/api/users', addressRouter) // New address routes
 
 app.get('/', (req, res) => {
     res.send('API WORKING');

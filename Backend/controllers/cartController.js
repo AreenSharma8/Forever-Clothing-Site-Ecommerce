@@ -65,15 +65,19 @@ const updateCart = async (req, res) => {
 
 const getUserCart = async (req, res) => {
   try {
-    const { userId } = req.body;
+    const userId = req.user.id;
     const userData = await userModel.findById(userId);
-    const cartData = userData.cartData || {}; 
+    
+    if (!userData) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
 
+    const cartData = userData.cartData || {}; 
     res.json({ success: true, cartData });
 
   } catch (error) {
     console.log(error);
-    res.json({ success: false, message: error.message }); 
+    res.status(500).json({ success: false, message: error.message }); 
   }
 }
 

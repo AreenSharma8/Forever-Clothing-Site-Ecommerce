@@ -19,6 +19,52 @@ const ShopContextProvider = (props) => {
     const [products, setProducts] = useState([]);
     const navigate = useNavigate();
     const [token, setToken] = useState(localStorage.getItem('token') || '');
+    const [user, setUser] = useState(null);
+
+    useEffect(() => {
+        if (token) {
+            fetchUserProfile();
+        }
+    }, [token]);
+
+    const fetchUserProfile = async () => {
+        try {
+            const response = await axios.get(`${backendUrl}/api/user/profile`, {
+                headers: { token }
+            });
+            setUser(response.data.user);
+        } catch (error) {
+            console.error('Error fetching user profile:', error);
+            toast.error('Error fetching user profile');
+        }
+    };
+
+    const updateUser = async (userData) => {
+        try {
+            const response = await axios.put(`${backendUrl}/api/user/profile`, userData, {
+                headers: { token }
+            });
+            setUser(response.data.user);
+            toast.success('Profile updated successfully');
+        } catch (error) {
+            console.error('Error updating user profile:', error);
+            toast.error(error.response?.data?.message || 'Error updating profile');
+            throw error;
+        }
+    };
+
+    const fetchOrders = async () => {
+        try {
+            const response = await axios.get(`${backendUrl}/api/orders`, {
+                headers: { token }
+            });
+            return response.data.orders;
+        } catch (error) {
+            console.error('Error fetching orders:', error);
+            toast.error('Error fetching orders');
+            throw error;
+        }
+    };
 
     const addToCart = async (itemId, size) => {
         if (!size) {
@@ -122,9 +168,7 @@ const ShopContextProvider = (props) => {
 
     const getUserCart = async () => {
         try {
-            // This is where the issue is - you're hitting a different endpoint than defined in your routes
-            // Your route is '/api/cart/get' but you're calling '/api/user/getUser'
-            const response = await axios.post(`${backendUrl}/api/cart/get`, {}, { headers: { token } });
+            const response = await axios.get(`${backendUrl}/api/cart/get`, { headers: { token } });
             if (response.data.success) {
                 setCartItems(response.data.cartData);
             }
@@ -151,13 +195,18 @@ const ShopContextProvider = (props) => {
     }, [cartItems]);
 
     const value = {
-        products, currency, delivery_fee,
-        search, setSearch, showSearch, setShowSearch,
-        cartItems, addToCart,
-        getCartCount, updateQuantity,
-        getCartAmount, navigate, backendUrl,
-        setToken, token,
-        setCartItems
+        products, 
+    currency, 
+    delivery_fee,
+    token,
+    setToken,
+    user,
+    setUser,
+    search, setSearch, showSearch, setShowSearch,
+    cartItems, addToCart,
+    getCartCount, updateQuantity,
+    getCartAmount, navigate, backendUrl,
+    setCartItems
     }
 
     const refreshCart = () => {

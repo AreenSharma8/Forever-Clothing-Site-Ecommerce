@@ -8,11 +8,11 @@ import NewsletterBox from '../components/NewsletterBox'
 const Home = () => {
   return (
     <div>
-      <Hero></Hero>
-      <LatestCollection></LatestCollection>
-      <BestSeller></BestSeller>
-      <OurPolicy></OurPolicy>
-      <NewsletterBox></NewsletterBox>
+      <Hero />
+      <LatestCollection />
+      <BestSeller />
+      <OurPolicy />
+      <NewsletterBox />
     </div>
   )
 }

@@ -1,11 +1,22 @@
 import mongoose from "mongoose";
 
+const addressSchema = new mongoose.Schema({
+    name: { type: String, required: true },
+    mobile: { type: String, required: true },
+    street: { type: String, required: true },
+    city: { type: String, required: true },
+    state: { type: String, required: true },
+    pincode: { type: String, required: true },
+    isDefault: { type: Boolean, default: false }
+});
+
 const userSchema = new mongoose.Schema({
-    name : {type:String, required:true},
-    email : {type:String, required:true, unique:true},
-    password : {type:String, required:true},
-    cartData : {type:Object, default : {}}
-},{minimize:false})
+    name: { type: String, required: true },
+    email: { type: String, required: true, unique: true },
+    password: { type: String, required: true },
+    cartData: { type: Object, default: {} },
+    addresses: [addressSchema]
+}, { minimize: false })
 
 const userModel = mongoose.models.user || mongoose.model("user",userSchema);
 
