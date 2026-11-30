@@ -1,5 +1,6 @@
 import axios from 'axios';
 import React, { useState } from 'react';
+import { toast } from 'react-toastify';
 import { backendUrl } from '../App';
 
 const Login = ({setToken}) => {
@@ -17,7 +18,8 @@ const Login = ({setToken}) => {
             }
         } catch (error) {
             console.error("Login Error:", error.response ? error.response.data : error.message);
-            toast.error(error.message)
+            const serverMessage = error.response?.data?.message;
+            toast.error(serverMessage || (error.response ? `Server error (${error.response.status})` : 'Cannot reach the server'))
         }
     };
 

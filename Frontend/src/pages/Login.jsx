@@ -26,11 +26,13 @@ const Login = () => {
         localStorage.setItem('token', response.data.token);
         navigate('/'); // Redirect after successful login/signup
       } else {
-        toast.error(response.data.message);
+        toast.error(response.data.message || 'Something went wrong. Please try again.');
       }
     } catch (error) {
       console.error(error);
-      toast.error(error.message);
+      // Show the server's message when there is one; otherwise explain that the server couldn't be reached.
+      const serverMessage = error.response?.data?.message;
+      toast.error(serverMessage || (error.response ? `Server error (${error.response.status}). Please try again later.` : 'Cannot reach the server. Please check your connection and try again.'));
     }
   };
 
