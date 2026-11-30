@@ -124,7 +124,7 @@ const colorOptions = (name, imageFile, i) => {
 // Demo M.R.P. 25-60% above price, rounded to end in 99 (e.g. 799 -> 1199).
 const demoMrp = (price, i) => Math.ceil((price * (1.25 + ((i * 7) % 8) * 0.05)) / 100) * 100 - 1;
 
-await mongoose.connect(`${process.env.MONGODB_URI}/e-commerce`);
+await mongoose.connect(process.env.MONGODB_URI, { dbName: 'e-commerce' });
 
 // --colors: set colour options on every product whose first image is a known demo photo.
 if (process.argv.includes('--colors')) {
