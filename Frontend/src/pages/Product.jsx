@@ -2,6 +2,8 @@ import React, { useContext, useEffect, useState, useRef } from 'react'
 import { useParams } from 'react-router-dom'
 import { ShopContext } from '../context/ShopContext';
 import RelatedProducts from '../components/RelatedProducts';
+import StarRating from '../components/StarRating';
+import { colorHex, isLightColor } from '../assets/colors';
 
 // Helper for date formatting as "20 July 2025"
 function formatReviewDate(date = new Date()) {
@@ -13,7 +15,7 @@ function formatReviewDate(date = new Date()) {
 }
 
 // Review component
-const ReviewSection = ({ productId, reviews, addReview, deleteReview, productSizes, productColors }) => {
+const ReviewSection = ({ productId, reviews, addReview, deleteReview, productSizes, productColors, overallRating, totalReviews }) => {
   const [comment, setComment] = useState('');
   const [rating, setRating] = useState(0);
   const [image, setImage] = useState(null);
@@ -56,13 +58,13 @@ const ReviewSection = ({ productId, reviews, addReview, deleteReview, productSiz
       <div className="flex flex-col md:flex-row gap-8">
         <div className="bg-white rounded-xl p-6 shadow flex-1">
           <h3 className="text-xl font-semibold mb-2">Customer reviews</h3>
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-orange-500 text-2xl font-bold">{(reviews.length > 0 ? (reviews.reduce((acc, curr) => acc + curr.rating, 0) / reviews.length).toFixed(1) : '0.0')}</span>
-            <div className="flex">{[1,2,3,4,5].map(i=>(
-              <svg key={i} width="18" height="18" fill={i<=Math.round(reviews.length > 0 ? reviews.reduce((acc, curr) => acc + curr.rating, 0)/reviews.length : 0) ? "#ff9900":"#e0e0e0"} viewBox="0 0 20 20"><polygon points="10,1.5 12.8,7.6 19.4,8.2 14.1,12.8 15.7,19.2 10,15.8 4.3,19.2 5.9,12.8 0.6,8.2 7.2,7.6"/></svg>
-            ))}</div>
-            <span className="text-gray-500 text-sm">({reviews.length})</span>
+          <div className="flex items-center gap-3 mb-1">
+            <span className="text-4xl font-bold text-gray-900 leading-none">{overallRating.toFixed(1)}</span>
+            <StarRating value={overallRating} size={22} />
           </div>
+          <p className="text-gray-500 text-sm mb-4">
+            {overallRating.toFixed(1)} out of 5 · {totalReviews.toLocaleString('en-IN')} global ratings
+          </p>
           {/* Ratings breakdown */}
           <div className="flex flex-col gap-1">
             {[5,4,3,2,1].map(star=>(
@@ -161,15 +163,13 @@ const ReviewSection = ({ productId, reviews, addReview, deleteReview, productSiz
         <h4 className="font-semibold mb-3">Top reviews</h4>
         <div className="flex flex-col gap-4">
           {reviews.map((r,i)=>(
-            <div key={r.id} className="rounded-xl border p-4 bg-white/80 flex flex-col md:flex-row gap-2 relative">
+            <div key={r.id} className="rounded-xl border p-4 bg-white/80 flex flex-col lg:flex-row gap-2 lg:gap-6 relative">
               <div className="flex items-center gap-2 mb-2 md:mb-0">
                 <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-lg font-bold text-gray-500">{r.name?.charAt(0)}</div>
                 <div>
                   <div className="flex items-center gap-1">
                     <span className="font-semibold">{r.name}</span>
-                    <div className="flex">{[1,2,3,4,5].map(i2=>(
-                      <svg key={i2} width="16" height="16" fill={i2<=r.rating ? "#ff9900":"#e0e0e0"} viewBox="0 0 20 20"><polygon points="10,1.5 12.8,7.6 19.4,8.2 14.1,12.8 15.7,19.2 10,15.8 4.3,19.2 5.9,12.8 0.6,8.2 7.2,7.6"/></svg>
-                    ))}</div>
+                    <StarRating value={r.rating} size={15} />
                   </div>
                   <div className="text-xs text-gray-500">
                     Reviewed on {r.date} | Size: {r.size} | Colour: {r.color}
@@ -255,6 +255,21 @@ const Product = () => {
     setReviews(reviews.filter(r => r.id !== reviewId));
   };
 
+  // Overall rating: the product's stored rating, blended with any reviews the shopper adds here.
+  // Falls back to the average of the reviews shown when the product has no stored rating.
+  const userReviews = reviews.filter(r => r.name === 'You');
+  const baseRating = Number(productData?.rating) || 0;
+  const baseCount = Number(productData?.reviewCount) || 0;
+  const avg = (list) => list.length ? list.reduce((s, r) => s + r.rating, 0) / list.length : 0;
+  let overallRating, totalReviews;
+  if (baseRating > 0 && baseCount > 0) {
+    totalReviews = baseCount + userReviews.length;
+    overallRating = (baseRating * baseCount + userReviews.reduce((s, r) => s + r.rating, 0)) / totalReviews;
+  } else {
+    totalReviews = reviews.length;
+    overallRating = avg(reviews);
+  }
+
   // Helper for price section
   function calcDiscounted(mrp, discount) {
     if (!mrp || !discount) return null;
@@ -268,47 +283,47 @@ const Product = () => {
 
   return productData ? (
     <div className="border-t-2 pt-10 transition-opacity ease-in duration-200 opacity-100">
-      <div className="flex gap-12 sm:gap-12 flex-col sm:flex-row">
-        {/* Product Images */}
-        <div className="flex-1 flex flex-col-reverse gap-3 sm:flex-row">
-          <div className="flex sm:flex-col overflow-x-auto sm:overflow-y-scroll justify-between sm:justify-normal sm:w-[18.7%] w-full">
+      <div className="flex gap-8 lg:gap-12 flex-col sm:flex-row">
+        {/* Product Images: thumbnails under the photo on phone/tablet, beside it on desktop */}
+        <div className="flex-1 min-w-0 self-start flex flex-col-reverse gap-3 lg:flex-row">
+          <div className="flex lg:flex-col gap-2 lg:gap-3 overflow-x-auto lg:overflow-y-auto lg:w-[18.7%] w-full">
             {productData.image.map((item, index) => (
               <img
                 onClick={() => setImage(item)}
                 src={item}
                 key={index}
-                className={`w-[24%] sm:w-full sm:mb-3 flex-shrink-0 cursor-pointer border ${item===image?'border-black':'border-transparent'}`}
+                className={`w-[22%] lg:w-full aspect-[3/4] object-cover object-top rounded-md flex-shrink-0 cursor-pointer border ${item===image?'border-black':'border-transparent'}`}
                 alt=""
               />
             ))}
           </div>
-          <div className="w-full sm:w-[80%]">
-            <img className="w-full h-auto rounded-xl" src={image} alt="" />
+          <div className="w-full lg:w-[80%]">
+            <img className="w-full aspect-[3/4] object-cover object-top rounded-xl bg-[#f4f2ee]" src={image} alt={productData.name} />
           </div>
         </div>
         {/* Product Info */}
-        <div className="flex-1">
-          <h1 className="font-medium text-2xl mt-2">{productData.name}</h1>
-          <div className="flex items-center gap-1 mt-2">
-            {[1,2,3,4].map(i=>(
-              <svg key={i} width="18" height="18" fill="#ff9900" viewBox="0 0 20 20"><polygon points="10,1.5 12.8,7.6 19.4,8.2 14.1,12.8 15.7,19.2 10,15.8 4.3,19.2 5.9,12.8 0.6,8.2 7.2,7.6"/></svg>
-            ))}
-            <svg width="18" height="18" fill="#e0e0e0" viewBox="0 0 20 20"><polygon points="10,1.5 12.8,7.6 19.4,8.2 14.1,12.8 15.7,19.2 10,15.8 4.3,19.2 5.9,12.8 0.6,8.2 7.2,7.6"/></svg>
-            <p className="pl-2 text-base">({reviews.length})</p>
+        <div className="flex-1 min-w-0">
+          <h1 className="font-medium text-xl md:text-2xl mt-2">{productData.name}</h1>
+          <div className="flex items-center gap-2 mt-2 text-base">
+            {overallRating > 0 ? (
+              <StarRating value={overallRating} size={20} showValue count={totalReviews} />
+            ) : (
+              <span className="text-sm text-gray-400">No ratings yet</span>
+            )}
           </div>
           {/* Price section */}
           <div className="mt-5 flex items-end gap-3 flex-wrap">
             <span className="text-3xl font-medium">{currency}{productData.price}</span>
-            {productData.mrp && (
-              <span className="text-base text-gray-400 line-through">M.R.P: {currency}{productData.mrp}</span>
-            )}
-            {productData.discount && (
-              <span className="text-base text-green-600 font-semibold">
-                ({productData.discount}% off)
-              </span>
+            {productData.mrp > productData.price && (
+              <>
+                <span className="text-base text-gray-400">M.R.P: <span className="line-through">{currency}{productData.mrp}</span></span>
+                <span className="text-base text-green-600 font-semibold">
+                  ({productData.discount || Math.round((1 - productData.price / productData.mrp) * 100)}% off)
+                </span>
+              </>
             )}
           </div>
-          <p className="mt-5 text-gray-500 w-4/5">{productData.description}</p>
+          <p className="mt-5 text-gray-500 lg:w-4/5">{productData.description}</p>
           {/* Color selector */}
           <div className="mt-5 flex items-center gap-2">
             <span className="font-medium text-base">Select Color:</span>
@@ -318,19 +333,21 @@ const Product = () => {
                   key={idx}
                   type="button"
                   onClick={() => setColor(col)}
-                  className={`w-8 h-8 rounded-full border-2 focus:outline-none focus:ring-2 ${color === col ? 'border-black ring-2 ring-black' : 'border-gray-300'} flex items-center justify-center`}
-                  style={{ backgroundColor: col.toLowerCase() }}
+                  aria-label={col}
+                  aria-pressed={color === col}
+                  className={`w-9 h-9 rounded-full border flex items-center justify-center transition-shadow ${color === col ? 'ring-2 ring-offset-2 ring-black border-transparent' : 'border-gray-300 hover:ring-2 hover:ring-offset-2 hover:ring-gray-300'}`}
+                  style={{ backgroundColor: colorHex(col) }}
                   title={col}
                 >
                   {color === col && (
-                    <svg width="18" height="18" fill="white" viewBox="0 0 20 20">
-                      <polyline points="5,11 9,15 15,7" stroke="black" strokeWidth="2" fill="none" />
+                    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+                      <polyline points="5,11 9,15 15,7" stroke={isLightColor(col) ? '#111' : '#fff'} strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   )}
                 </button>
               ))}
             </div>
-            <span className="ml-2 text-base">{color}</span>
+            <span className="ml-2 text-base font-medium">{color}</span>
           </div>
           {/* Size selector */}
           <div className="mt-8">
@@ -386,10 +403,12 @@ const Product = () => {
           deleteReview={deleteReview}
           productSizes={productData.sizes}
           productColors={colorOptions}
+          overallRating={overallRating}
+          totalReviews={totalReviews}
         />
       </div>
       {/* Related products */}
-      <RelatedProducts category={productData.category} subCategory={productData.subCategory} />
+      <RelatedProducts category={productData.category} subCategory={productData.subCategory} productId={productData._id} />
     </div>
   ) : <div className="opacity-0"></div>
 };
