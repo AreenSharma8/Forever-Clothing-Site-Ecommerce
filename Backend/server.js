@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import mongoose from 'mongoose';
 import 'dotenv/config';
 import connectDB from './config/mongodb.js';
 import connectCloudinary from './config/cloudinary.js';
@@ -31,4 +32,18 @@ app.get('/', (req, res) => {
     res.send('API WORKING');
 });
 
+// Deployment check: is the database connected and are the required settings present?
+// Shows only yes/no for each setting - never the values.
+const REQUIRED_ENV = ['MONGODB_URI', 'JWT_SECRET', 'ADMIN_EMAIL', 'ADMIN_PASSWORD', 'CLOUDINARY_NAME', 'CLOUDINARY_API_KEY',
+    'CLOUDINARY_SECRET_KEY', 'STRIPE_SECRET_KEY', 'RAZORPAY_KEY_ID', 'RAZORPAY_SECRET_KEY'];
+app.get('/api/health', (req, res) => {
+    const dbStates = ['disconnected', 'connected', 'connecting', 'disconnecting'];
+    const settings = Object.fromEntries(REQUIRED_ENV.map(key => [key, Boolean(process.env[key])]));
+    const database = dbStates[mongoose.connection.readyState] || 'unknown';
+    const ok = database === 'connected' && Object.values(settings).every(Boolean);
+    res.status(ok ? 200 : 503).json({ ok, database, settings });
+});
+
 app.listen(port, () => console.log(`Server is running on port ${port}`));
+
+export default app;
