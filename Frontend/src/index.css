@@ -32,6 +32,12 @@ a.active hr{
     }
 }
 
+/* Hero carousel progress bar */
+@keyframes hero-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
 ::-webkit-scrollbar {
     display: none;
 }
