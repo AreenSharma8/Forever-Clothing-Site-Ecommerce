@@ -2,13 +2,12 @@ import React, { useContext, useEffect, useState } from 'react';
 import { assets } from '../assets/assets';
 import { Link, NavLink } from 'react-router-dom';
 import SearchBar from './SearchBar';
+import AnnouncementBar from './AnnouncementBar';
 import { ShopContext } from '../context/ShopContext';
 
 const Navbar = () => {
   const [visible, setVisible] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
-  const [showDeals, setShowDeals] = useState(true);
-  const [currentDeal, setCurrentDeal] = useState(0);
 
   const {
     setShowSearch,
@@ -32,55 +31,12 @@ const Navbar = () => {
     }
   }, [token, navigate]);
 
-  // ✅ Auto-sliding deals text
-  const deals = [
-    "🎉 15% OFF on your first purchase!",
-    "🚚 Free Shipping on orders above ₹299!",
-    "💥 End of Season Sale — Up to 50% Off!",
-  ];
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentDeal((prev) => (prev + 1) % deals.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [deals.length]);
-
-  // ✅ Show slider only once per session, reappear after 5 mins
-  useEffect(() => {
-    const lastClosed = sessionStorage.getItem('dealsClosedAt');
-    const now = new Date().getTime();
-
-    if (!lastClosed || now - parseInt(lastClosed) > 5 * 60 * 1000) {
-      setShowDeals(true);
-    } else {
-      setShowDeals(false);
-    }
-  }, []);
-
-  const handleCloseDeals = () => {
-    setShowDeals(false);
-    sessionStorage.setItem('dealsClosedAt', new Date().getTime().toString());
-  };
-
   return (
     <>
       <SearchBar />
 
-      {/* ✅ Top Deals Slider Bar */}
-      {showDeals && (
-        <div className="bg-secondary text-white py-2 px-4 flex items-center justify-between overflow-hidden">
-          <div className="flex-1 text-center animate-fade-in text-base sm:text-lg md:text-xl font-medium tracking-wide">
-            {deals[currentDeal]}
-          </div>
-          <button
-            onClick={handleCloseDeals}
-            className="ml-4 text-xl font-semibold hover:text-gray-200 transition"
-          >
-            ✕
-          </button>
-        </div>
-      )}
+      {/* Offers bar (rotating deals; Cyber Monday shows on 1 Dec 2026 only) */}
+      <AnnouncementBar />
 
       {/* ✅ Navbar Section */}
       <div className="bg-primary py-5 shadow-sm">
