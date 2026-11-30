@@ -2,13 +2,15 @@ import { createContext, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { shippingFor } from "../assets/shipping";
 
 export const ShopContext = createContext();
 
 const ShopContextProvider = (props) => {
 
     const currency = '₹';
-    const delivery_fee = 10;
+    // Delivery fee for the current cart (free from ₹1,500 - see assets/shipping.js)
+    const getDeliveryFee = () => shippingFor(getCartAmount());
     const backendUrl = import.meta.env.VITE_BACKEND_URL;
     const [search, setSearch] = useState('');
     const [showSearch, setShowSearch] = useState(false);
@@ -94,6 +96,31 @@ const ShopContextProvider = (props) => {
             } catch (error) {
                 console.log(error);
                 toast.error(error.message)
+            }
+        }
+    }
+
+    // Adds several items in one update (calling addToCart in a loop would lose all but the last,
+    // because each call starts from the same cartItems snapshot). entries: [{ itemId, size, quantity }]
+    const addManyToCart = async (entries) => {
+        const cartData = structuredClone(cartItems);
+        for (const { itemId, size, quantity = 1 } of entries) {
+            if (!size) continue;
+            cartData[itemId] = cartData[itemId] || {};
+            cartData[itemId][size] = (cartData[itemId][size] || 0) + quantity;
+        }
+        setCartItems(cartData);
+
+        if (token) {
+            try {
+                for (const { itemId, size, quantity = 1 } of entries) {
+                    for (let i = 0; i < quantity; i++) {
+                        await axios.post(backendUrl + '/api/cart/add', { itemId, size }, { headers: { token } });
+                    }
+                }
+            } catch (error) {
+                console.log(error);
+                toast.error(error.message);
             }
         }
     }
@@ -197,13 +224,13 @@ const ShopContextProvider = (props) => {
     const value = {
         products, 
     currency, 
-    delivery_fee,
+    getDeliveryFee,
     token,
     setToken,
     user,
     setUser,
     search, setSearch, showSearch, setShowSearch,
-    cartItems, addToCart,
+    cartItems, addToCart, addManyToCart,
     getCartCount, updateQuantity,
     getCartAmount, navigate, backendUrl,
     setCartItems

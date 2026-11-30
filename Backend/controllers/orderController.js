@@ -1,9 +1,9 @@
 import orderModel from "../models/orderModel.js";
 import userModel from '../models/userModel.js';
+import { priceOrder } from '../config/shipping.js';
 
 // Global Variables
 const currency = 'inr';
-const delivery_charges = 20;
 
 // Stripe Gateway initialize
 import Stripe from 'stripe';
@@ -17,8 +17,9 @@ const razorpayInstance = new Razorpay({
 // Placing order using COD Method
 const placeOrder = async (req, res) => {
     try {
-        const { items, amount, address } = req.body;
+        const { items, address } = req.body;
         const userId = req.user.id;  // ✅ Get userId from req.user set by authUser middleware
+        const { amount } = await priceOrder(items); // subtotal + delivery, from DB prices
 
         const orderData = {
             userId,
@@ -45,8 +46,9 @@ const placeOrder = async (req, res) => {
 // Placing order using Stripe Method
 const placeOrderStripe = async (req, res) => {
     try {
-        const { items, amount, address } = req.body;
+        const { items, address } = req.body;
         const userId = req.user.id;
+        const { amount, shipping, priceOf } = await priceOrder(items);
 
         const { origin } = req.headers;
 
@@ -69,21 +71,23 @@ const placeOrderStripe = async (req, res) => {
                 product_data: {
                     name: items.name
                 },
-                unit_amount: items.price * 100
+                unit_amount: priceOf[String(items._id)] * 100
             },
-            quantity: items.quantity
+            quantity: Number(items.quantity)
         }))
 
-        line_items.push({
-            price_data: {
-                currency: currency,
-                product_data: {
-                    name: 'Delivery Charges'
+        if (shipping > 0) {
+            line_items.push({
+                price_data: {
+                    currency: currency,
+                    product_data: {
+                        name: 'Delivery Charges'
+                    },
+                    unit_amount: shipping * 100
                 },
-                unit_amount: delivery_charges * 100
-            },
-            quantity: 1
-        })
+                quantity: 1
+            })
+        }
 
         const session = await stripe.checkout.sessions.create({
             success_url: `${origin}/verify?success=true&orderId=${newOrder._id}`,
@@ -125,8 +129,9 @@ const verifyStripe = async (req,res) => {
 const placeOrderRazorPay = async (req, res) => {
     
     try {
-        const { items, amount, address } = req.body;
+        const { items, address } = req.body;
         const userId = req.user.id;
+        const { amount } = await priceOrder(items);
 
         const orderData = {
             userId,
@@ -142,7 +147,7 @@ const placeOrderRazorPay = async (req, res) => {
         await newOrder.save();
 
         const options = {
-            amount: req.body.amount * 100,
+            amount: amount * 100,
             currency: currency.toUpperCase(),
             receipt: newOrder._id.toString()
         }
