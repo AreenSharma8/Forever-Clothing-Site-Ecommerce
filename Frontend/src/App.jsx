@@ -18,6 +18,9 @@ import Verify from './pages/Verify';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Profile from './pages/Profile';
 import Security from './pages/Security';
+import Shipping from './pages/Shipping';
+import Returns from './pages/Returns';
+import Terms from './pages/Terms';
 
 const App = () => {
   return (
@@ -54,6 +57,9 @@ const App = () => {
           <Route path='/orders' element={<Orders />} />
           <Route path='/verify' element={<Verify />} />
           <Route path='/privacy-policy' element={<PrivacyPolicy />} />
+          <Route path='/shipping' element={<Shipping />} />
+          <Route path='/returns' element={<Returns />} />
+          <Route path='/terms' element={<Terms />} />
           <Route path='/profile' element={<Profile />} />
           <Route path='/profile/security' element={<Security />} />
         </Routes>

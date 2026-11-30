@@ -1,39 +1,48 @@
 import React from 'react';
+import PolicyPage from '../components/PolicyPage';
+import { STORE } from '../assets/store';
 
-const PrivacyPolicy = () => {
-  return (
-    <div className="bg-primary/10 min-h-screen py-12 px-4 sm:px-8 lg:px-32">
-      <div className="max-w-3xl mx-auto bg-white rounded-lg shadow-lg p-8">
-        <h1 className="text-3xl font-bold text-secondary mb-6 text-center">Privacy Policy</h1>
-        <p className="text-gray-700 mb-4">
-          At Kana by Kavya, your privacy is important to us. This Privacy Policy explains how we collect, use, and protect your personal information when you use our website and services.
-        </p>
-        <h2 className="text-xl font-semibold mb-2 mt-6" style={{ color: '#B22222' }}>Information We Collect</h2>
-        <ul className="list-disc list-inside text-gray-700 mb-4">
-          <li>Personal details such as name, email address, and contact information.</li>
-          <li>Order and payment information.</li>
-          <li>Browsing and usage data.</li>
-        </ul>
-        <h2 className="text-xl font-semibold mb-2 mt-6" style={{ color: '#B22222' }}>How We Use Your Information</h2>
-        <ul className="list-disc list-inside text-gray-700 mb-4">
-          <li>To process orders and provide customer support.</li>
-          <li>To improve our products and services.</li>
-          <li>To send updates, offers, and newsletters (you may opt out at any time).</li>
-        </ul>
-        <h2 className="text-xl font-semibold mb-2 mt-6" style={{ color: '#B22222' }}>Data Protection</h2>
-        <p className="text-gray-700 mb-4">
-          We implement security measures to protect your data and do not share your information with third parties except as required for order fulfillment or by law.
-        </p>
-        <h2 className="text-xl font-semibold mb-2 mt-6" style={{ color: '#B22222' }}>Your Rights</h2>
-        <p className="text-gray-700 mb-4">
-          You have the right to access, update, or delete your personal information. For any requests, please contact us at <span className="text-secondary">contact@kanabykavya.com</span>.
-        </p>
-        <p className="text-gray-500 text-sm mt-8 text-center">
-          Last updated: July 15, 2025
-        </p>
-      </div>
-    </div>
-  );
-};
+const PrivacyPolicy = () => (
+  <PolicyPage
+    title1="PRIVACY"
+    title2="POLICY"
+    intro={`At ${STORE.name}, your privacy is important to us. This policy explains what information we collect, how we use it and how we keep it safe.`}
+    sections={[
+      {
+        heading: 'Information we collect',
+        body: (
+          <ul>
+            <li>Account details such as your name, email address and password (stored securely, never in plain text).</li>
+            <li>Delivery details such as your address and phone number.</li>
+            <li>Order history and payment status. Card and UPI details are handled by our payment partners (Razorpay, Stripe) — we never see or store them.</li>
+            <li>Basic browsing data, such as the items in your cart.</li>
+          </ul>
+        ),
+      },
+      {
+        heading: 'How we use your information',
+        body: (
+          <ul>
+            <li>To process, deliver and support your orders.</li>
+            <li>To improve our products and website.</li>
+            <li>To send order updates and, if you choose, offers and newsletters. You can opt out at any time.</li>
+          </ul>
+        ),
+      },
+      {
+        heading: 'Sharing your information',
+        body: <p>We do not sell your personal information. We share only what is needed with trusted partners who help us run the store — such as payment providers and delivery couriers — or when required by law.</p>,
+      },
+      {
+        heading: 'Keeping your data safe',
+        body: <p>We use secure connections and industry-standard measures to protect your information. Please keep your password private and log out on shared devices.</p>,
+      },
+      {
+        heading: 'Your rights',
+        body: <p>You can ask to see, update or delete your personal information at any time by writing to us at <a href={`mailto:${STORE.email}`} className="font-medium !text-secondary underline underline-offset-2">{STORE.email}</a>.</p>,
+      },
+    ]}
+  />
+);
 
 export default PrivacyPolicy;
