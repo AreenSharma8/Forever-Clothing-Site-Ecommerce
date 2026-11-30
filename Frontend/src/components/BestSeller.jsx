@@ -10,7 +10,7 @@ const BestSeller = () => {
     
     useEffect(() => {
         const bestProduct = products.filter((item) => item.bestseller);
-        setBestSeller(bestProduct.slice(0, 5));
+        setBestSeller(bestProduct.slice(0, 6)); // 6 = full rows at 2 and 3 columns; desktop (4 columns) hides the last 2
     }, [products]);
 
     return (
@@ -22,10 +22,10 @@ const BestSeller = () => {
                 </p>
             </div>
 
-            <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 gap-y-6'>
+            <div className='grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 gap-y-6 sm:gap-y-8'>
                 {
                     bestSeller.map((item, index) =>(
-                        <ProductItem key={index} id={item._id} image={item.image} name={item.name} price={item.price} />
+                        <ProductItem key={index} id={item._id} image={item.image} name={item.name} price={item.price} rating={item.rating} reviewCount={item.reviewCount} bestseller={item.bestseller} description={item.description} mrp={item.mrp} colors={item.colors} className={index >= 4 ? 'lg:hidden' : ''} />
                     ))
                 }
             </div>

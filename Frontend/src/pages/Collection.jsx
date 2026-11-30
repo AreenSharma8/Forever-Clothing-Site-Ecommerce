@@ -73,10 +73,10 @@ const Collection = () => {
   }, [sortType])
 
   return (
-    <div className='flex flex-col sm:flex-row gap-1 sm:gap-10 pt-10 border-t'>
+    <div className='flex flex-col sm:flex-row gap-1 sm:gap-6 lg:gap-10 pt-10 border-t'>
 
       {/* Filter Options */}
-      <div className='min-w-60'>
+      <div className='sm:w-44 lg:w-60 shrink-0'>
         <p onClick={() => setShowFilter(!showFilter)} className='my-2 text-xl flex items-center cursor-pointer gap-2'>
           FILTER
           <img className={`h-3 sm:hidden ${showFilter ? 'rotate-90' : ''}`} src={assets.dropdown_icon} alt="" />
@@ -120,9 +120,9 @@ const Collection = () => {
       </div>
 
       {/* Right Side */}
-      <div className='flex-1'>
+      <div className='flex-1 min-w-0'>
 
-        <div className='flex justify-between items-center text-base sm:text-2xl mb-4'>
+        <div className='flex flex-wrap justify-between items-center gap-3 text-base sm:text-2xl mb-4'>
           <Title text1={'ALL'} text2={'COLLECTIONS'} />
           <select
             onChange={(e) => setSortType(e.target.value)}
@@ -137,10 +137,10 @@ const Collection = () => {
         {/* Product Grid or No Products Message */}
         {
           filterProduts.length > 0 ? (
-            <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 gap-y-6'>
+            <div className='grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-5 gap-y-6 sm:gap-y-8'>
               {
                 filterProduts.map((item, index) => (
-                  <ProductItem key={index} name={item.name} id={item._id} price={item.price} image={item.image} />
+                  <ProductItem key={index} name={item.name} id={item._id} price={item.price} image={item.image} rating={item.rating} reviewCount={item.reviewCount} bestseller={item.bestseller} description={item.description} mrp={item.mrp} colors={item.colors} />
                 ))
               }
             </div>

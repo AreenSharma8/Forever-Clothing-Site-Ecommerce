@@ -10,7 +10,7 @@ const LatestCollection = () => {
     // ✅ Fix: update latestProducts when products update
     useEffect(() => {
         if (products.length > 0) {
-            setLatestProducts(products.slice(0, 20)); // Add up to 20 products
+            setLatestProducts(products.slice(0, 24)); // 24 fills rows evenly at 2, 3 and 4 columns
         }
     }, [products]);
 
@@ -24,10 +24,10 @@ const LatestCollection = () => {
             </div>
 
             {/* Rendering Products */}
-            <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 gap-y-6'>
+            <div className='grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 gap-y-6 sm:gap-y-8'>
                 {
                     latestProducts.map((item, index) => (
-                        <ProductItem key={index} id={item._id} image={item.image} name={item.name} price={item.price} />
+                        <ProductItem key={index} id={item._id} image={item.image} name={item.name} price={item.price} rating={item.rating} reviewCount={item.reviewCount} bestseller={item.bestseller} description={item.description} mrp={item.mrp} colors={item.colors} />
                     ))
                 }
             </div>
