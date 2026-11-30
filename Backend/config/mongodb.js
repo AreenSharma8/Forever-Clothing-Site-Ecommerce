@@ -12,7 +12,10 @@ const PUBLIC_DNS = ['8.8.8.8', '1.1.1.1'];
 const isSrvLookupError = (error) =>
     /querySrv/i.test(error?.message || '') && SRV_DNS_ERRORS.some(code => (error.code || error.message || '').includes(code));
 
-// Connects mongoose (or a separate connection when `createConnection` is true) with the DNS fallback.
+// Removes any "user:password@" from text before it is logged or shown.
+export const redact = (text = '') => String(text).replace(/(mongodb(?:\+srv)?:\/\/)[^@\s/]*@/gi, '$1<credentials>@');
+
+// Connects mongoose with the DNS fallback.
 export const connectWithDnsFallback = async (uri, options = {}) => {
     const opts = { dbName: DB_NAME, serverSelectionTimeoutMS: 8000, ...options };
     try {
@@ -25,28 +28,54 @@ export const connectWithDnsFallback = async (uri, options = {}) => {
     }
 };
 
-const connectDB = async () => {
+// Shared connection state, so serverless requests reuse one connection attempt.
+let pending = null;
+let lastError = null;
+let listenersAdded = false;
 
-    mongoose.connection.on('connected', () => {
-        console.log('MongoDB connected')
-    })
-    mongoose.connection.on('error', (error) => {
-        console.error('MongoDB connection error:', error.message)
-    })
+export const getDbStatus = () => ({
+    state: ['disconnected', 'connected', 'connecting', 'disconnecting'][mongoose.connection.readyState] || 'unknown',
+    lastError,
+    // Host only (never credentials), so you can check MONGODB_URI points at the right cluster.
+    host: (() => {
+        const match = (process.env.MONGODB_URI || '').match(/@([^/?]+)/);
+        return match ? match[1] : null;
+    })(),
+});
 
+// Connects if not connected yet (or the connection dropped). Safe to call on every request.
+export const ensureDB = async () => {
+    if (mongoose.connection.readyState === 1) return;
     if (!process.env.MONGODB_URI) {
-        console.error('MONGODB_URI is not set - the API cannot reach the database.')
-        return
+        lastError = 'MONGODB_URI is not set';
+        throw new Error(lastError);
     }
+    if (!pending) {
+        pending = connectWithDnsFallback(process.env.MONGODB_URI)
+            .then((conn) => { lastError = null; return conn; })
+            .catch((error) => {
+                lastError = redact(error.message);
+                // Clean up so the next request can try again.
+                mongoose.disconnect().catch(() => {});
+                throw error;
+            })
+            .finally(() => { pending = null; });
+    }
+    await pending;
+};
 
+const connectDB = async () => {
+    if (!listenersAdded) {
+        listenersAdded = true;
+        mongoose.connection.on('connected', () => console.log('MongoDB connected'));
+        mongoose.connection.on('error', (error) => console.error('MongoDB connection error:', redact(error.message)));
+    }
     try {
-        // dbName works with any URI form (with or without a trailing "/" or "?retryWrites=..." options).
-        await connectWithDnsFallback(process.env.MONGODB_URI)
+        await ensureDB();
     } catch (error) {
         // Log instead of crashing the whole server (on Vercel a crash turns every request into a 500).
-        console.error('Could not connect to MongoDB:', error.message)
+        console.error('Could not connect to MongoDB:', redact(error.message));
     }
-
 };
 
 export default connectDB;
