@@ -7,14 +7,16 @@ import { ShopContext } from '../context/ShopContext'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
+import usePersistentState from '../hooks/usePersistentState'
 
 const PlaceOrder = () => {
-  const [method, setMethod] = useState('cod');
+  // The form and payment choice survive a refresh (this tab only) and are cleared once the order is placed.
+  const [method, setMethod, clearMethod] = usePersistentState('kana:checkout:method', 'cod');
   const [placing, setPlacing] = useState(false);
   const navigate = useNavigate();
   const { backendUrl, token, cartItems, setCartItems, getCartAmount, getDeliveryFee, products } = useContext(ShopContext);
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData, clearForm] = usePersistentState('kana:checkout:address', {
     firstName: '',
     lastName: '',
     email: '',
@@ -25,6 +27,8 @@ const PlaceOrder = () => {
     country: 'India',
     phone: ''
   });
+
+  const clearCheckoutDraft = () => { clearForm(); clearMethod(); };
 
   const onChangeHandler = (event) => {
     const name = event.target.name;
@@ -54,6 +58,7 @@ const PlaceOrder = () => {
 
           if (data.success) {
             setCartItems({});
+            clearCheckoutDraft();
             navigate('/orders');
           } else {
             toast.error(data.message || "Payment verification failed");
@@ -98,6 +103,7 @@ const PlaceOrder = () => {
           const response = await axios.post(`${backendUrl}/api/order/placeorder`, orderData, { headers: { token } });
           if (response.data.success) {
             setCartItems({});
+            clearCheckoutDraft();
             navigate('/orders');
           } else {
             toast.error(response.data.message);

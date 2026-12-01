@@ -22,6 +22,9 @@ const Verify = () => {
 
             if(response.data.success) {
                 setCartItems({})
+                // Payment done: clear the saved delivery-form draft.
+                sessionStorage.removeItem('kana:checkout:address')
+                sessionStorage.removeItem('kana:checkout:method')
                 navigate('/orders')
             }
             else{

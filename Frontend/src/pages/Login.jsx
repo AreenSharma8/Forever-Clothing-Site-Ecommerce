@@ -2,14 +2,16 @@ import React, { useContext, useEffect, useState } from 'react';
 import { ShopContext } from '../context/ShopContext';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import usePersistentState from '../hooks/usePersistentState';
 
 const Login = () => {
-  const [currentState, setCurrentState] = useState('Login');
+  // Mode, name and email survive a refresh (this tab only). The password is never saved.
+  const [currentState, setCurrentState] = usePersistentState('kana:login:mode', 'Login');
   const { token, setToken, navigate, backendUrl } = useContext(ShopContext);
-  
-  const [name, setName] = useState('');
+
+  const [name, setName, clearName] = usePersistentState('kana:login:name', '');
   const [password, setPassword] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail, clearEmail] = usePersistentState('kana:login:email', '');
 
   const onSubmitHandler = async (e) => {
     e.preventDefault();
@@ -22,6 +24,8 @@ const Login = () => {
       }
       
       if (response.data.success) {
+        clearName();
+        clearEmail();
         setToken(response.data.token);
         localStorage.setItem('token', response.data.token);
         navigate('/'); // Redirect after successful login/signup
