@@ -3,6 +3,7 @@ import { assets } from '../assets/assets'
 import axios from 'axios'
 import { backendUrl } from '../App'
 import { toast } from 'react-toastify'
+import usePersistentState from '../hooks/usePersistentState'
 
 const Add = ({token}) => {
 
@@ -11,14 +12,16 @@ const Add = ({token}) => {
     const [image3,setImage3] = useState(false)
     const [image4,setImage4] = useState(false)
 
-    const [name,setName] = useState("")
-    const [description, setDescription] = useState("")
-    const [price, setPrice] = useState("")
+    // Text fields survive a refresh (this tab only). Photos can't be restored by the browser,
+    // so they need to be picked again after a refresh.
+    const [name,setName,clearName] = usePersistentState("admin:add:name", "")
+    const [description, setDescription, clearDescription] = usePersistentState("admin:add:description", "")
+    const [price, setPrice, clearPrice] = usePersistentState("admin:add:price", "")
 
-    const [category, setCategory] = useState("Men")
-    const [subCategory, setSubCategory] = useState("Topwear")
-    const [bestseller, setBestseller] = useState(false)
-    const [sizes, setSizes] = useState([])
+    const [category, setCategory] = usePersistentState("admin:add:category", "Men")
+    const [subCategory, setSubCategory] = usePersistentState("admin:add:subCategory", "Topwear")
+    const [bestseller, setBestseller, clearBestseller] = usePersistentState("admin:add:bestseller", false)
+    const [sizes, setSizes, clearSizes] = usePersistentState("admin:add:sizes", [])
 
     const onSubmitHandler = async (e) => {
         e.preventDefault();
@@ -44,13 +47,15 @@ const Add = ({token}) => {
 
             if(response.data.success){
                 toast.success(response.data.message)
-                setName('')
-                setDescription('')
+                clearName()
+                clearDescription()
                 setImage1(false)
                 setImage2(false)
                 setImage3(false)
                 setImage4(false)
-                setPrice('')
+                clearPrice()
+                clearSizes()
+                clearBestseller()
             }
             else{
                 toast.error(response.data.message)
@@ -100,7 +105,7 @@ const Add = ({token}) => {
     <div className='flex flex-col sm:flex-row gap-2 w-full sm:gap-8'>
         <div>
             <p className='mb-2'>Product Category</p>
-            <select onChange={(e)=> setCategory(e.target.value)} className='w-full px-3 py-2'>
+            <select value={category} onChange={(e)=> setCategory(e.target.value)} className='w-full px-3 py-2'>
                 <option value="Men">Men</option>
                 <option value="Women">Women</option>
                 <option value="Kids">Kids</option>
@@ -109,7 +114,7 @@ const Add = ({token}) => {
 
         <div>
             <p className='mb-2'>Sub Category</p>
-            <select onChange={(e)=> setSubCategory(e.target.value)} className='w-full px-3 py-2'>
+            <select value={subCategory} onChange={(e)=> setSubCategory(e.target.value)} className='w-full px-3 py-2'>
                 <option value="Topwear">Topwear</option>
                 <option value="Bottomwear">Bottomwear</option>
                 <option value="Winterwear">Winterwear</option>
@@ -118,7 +123,7 @@ const Add = ({token}) => {
         
         <div>
             <p className='mb-2'>Product Price</p>
-            <input onChange={(e)=> setPrice(e.target.value)} className='w-full px-3 py-2 sm:w-[120px]' type="Number" placeholder='Set Price'/>
+            <input value={price} onChange={(e)=> setPrice(e.target.value)} className='w-full px-3 py-2 sm:w-[120px]' type="Number" placeholder='Set Price'/>
         </div>
 
     </div>
