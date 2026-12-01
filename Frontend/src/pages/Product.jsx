@@ -4,6 +4,14 @@ import { ShopContext } from '../context/ShopContext';
 import RelatedProducts from '../components/RelatedProducts';
 import StarRating from '../components/StarRating';
 import { colorHex, isLightColor } from '../assets/colors';
+import usePersistentState from '../hooks/usePersistentState';
+
+// Example reviews shown on every product (not stored anywhere).
+const SAMPLE_REVIEWS = [
+  { id: 1, name: "Kiran Sarkar", comment: "Good quality, fabric and fit.", rating: 4, image: null, date: "28 June 2025", size: "L", color: "White" },
+  { id: 2, name: "Yash", comment: "Good Product for this Price, decent fit. Description is Regular Fit but mentioned Slim Fit on product, but actual fit is Regular.", rating: 4, image: null, date: "15 July 2025", size: "XL", color: "Nautical" },
+  { id: 3, name: "Lithin Siddhu", comment: "Super bro mind blowing quality. Worth of money u will satisfy", rating: 5, image: null, date: "16 June 2025", size: "2XL", color: "Nautical" },
+];
 
 // Helper for date formatting as "20 July 2025"
 function formatReviewDate(date = new Date()) {
@@ -14,19 +22,48 @@ function formatReviewDate(date = new Date()) {
   });
 }
 
+// Shrinks a photo to a small JPEG data URL so it can be saved with the review and survive a refresh
+// (a temporary blob: link from URL.createObjectURL stops working after reload).
+const shrinkImage = (file, maxSize = 400) => new Promise((resolve, reject) => {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(url);
+    resolve(canvas.toDataURL('image/jpeg', 0.8));
+  };
+  img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
+  img.src = url;
+});
+
 // Review component
 const ReviewSection = ({ productId, reviews, addReview, deleteReview, productSizes, productColors, overallRating, totalReviews }) => {
-  const [comment, setComment] = useState('');
-  const [rating, setRating] = useState(0);
-  const [image, setImage] = useState(null);
-  const [selectedSize, setSelectedSize] = useState(productSizes[0] || '');
-  const [selectedColor, setSelectedColor] = useState(productColors[0] || 'Pink');
+  // The unfinished review (rating, size, colour, text, photo) survives a refresh, per product.
+  const emptyDraft = { comment: '', rating: 0, image: null, size: productSizes[0] || '', color: productColors[0] || 'Pink' };
+  const [draft, setDraft, clearDraft] = usePersistentState(`kana:reviewDraft:${productId}`, emptyDraft);
+  const { comment, rating, image } = draft;
+  const selectedSize = productSizes.includes(draft.size) ? draft.size : (productSizes[0] || '');
+  const selectedColor = productColors.includes(draft.color) ? draft.color : (productColors[0] || 'Pink');
+  const update = (field, value) => setDraft(prev => ({ ...prev, [field]: value }));
+  const setComment = (v) => update('comment', v);
+  const setRating = (v) => update('rating', v);
+  const setImage = (v) => update('image', v);
+  const setSelectedSize = (v) => update('size', v);
+  const setSelectedColor = (v) => update('color', v);
   const fileInput = useRef();
 
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     const file = e.target.files[0];
     if (file && file.type.startsWith('image/')) {
-      setImage(URL.createObjectURL(file));
+      try {
+        setImage(await shrinkImage(file));
+      } catch {
+        setImage(null);
+      }
     }
   };
 
@@ -43,12 +80,8 @@ const ReviewSection = ({ productId, reviews, addReview, deleteReview, productSiz
         size: selectedSize,
         color: selectedColor
       });
-      setComment('');
-      setRating(0);
-      setImage(null);
-      setSelectedSize(productSizes[0] || '');
-      setSelectedColor(productColors[0] || 'Pink');
-      fileInput.current.value = '';
+      clearDraft();
+      if (fileInput.current) fileInput.current.value = '';
     }
   };
 
@@ -141,7 +174,16 @@ const ReviewSection = ({ productId, reviews, addReview, deleteReview, productSiz
               className="mb-2"
             />
             {image && (
-              <img src={image} alt="Review" className="w-20 h-20 object-cover rounded mb-2 border" />
+              <div className="mb-2 flex items-center gap-3">
+                <img src={image} alt="Your review photo" className="w-20 h-20 object-cover rounded border" />
+                <button
+                  type="button"
+                  onClick={() => { setImage(null); if (fileInput.current) fileInput.current.value = ''; }}
+                  className="text-xs font-medium !bg-transparent !text-secondary underline underline-offset-2"
+                >
+                  Remove photo
+                </button>
+              </div>
             )}
             <button type="submit" className="w-fit px-4 py-2 text-sm rounded bg-black text-white hover:bg-gray-800 active:bg-gray-900">Submit Review</button>
           </form>
@@ -202,57 +244,30 @@ const Product = () => {
   const { products, currency, addToCart } = useContext(ShopContext);
   const [productData, setProductData] = useState(null);
   const [image, setImage] = useState('');
-  const [size, setSize] = useState('');
-  const [color, setColor] = useState('Pink');
-  const [reviews, setReviews] = useState([
-    {
-      id: 1,
-      name: "Kiran Sarkar",
-      comment: "Good quality, fabric and fit.",
-      rating: 4,
-      image: null,
-      date: "28 June 2025",
-      size: "L",
-      color: "White"
-    },
-    {
-      id: 2,
-      name: "Yash",
-      comment: "Good Product for this Price, decent fit. Description is Regular Fit but mentioned Slim Fit on product, but actual fit is Regular.",
-      rating: 4,
-      image: null,
-      date: "15 July 2025",
-      size: "XL",
-      color: "Nautical"
-    },
-    {
-      id: 3,
-      name: "Lithin Siddhu",
-      comment: "Super bro mind blowing quality. Worth of money u will satisfy",
-      rating: 5,
-      image: null,
-      date: "16 June 2025",
-      size: "2XL",
-      color: "Nautical"
-    }
-  ]);
+  // The size and colour you picked survive a refresh (this tab only), per product.
+  const [size, setSize] = usePersistentState(`kana:pick:${productId}:size`, '');
+  const [color, setColor] = usePersistentState(`kana:pick:${productId}:color`, '');
+  // Reviews you post are kept in this browser (they are not sent to the server yet).
+  const [myReviews, setMyReviews] = usePersistentState(`kana:reviews:${productId}`, [], 'local');
+  const reviews = [...myReviews, ...SAMPLE_REVIEWS];
 
   useEffect(() => {
     const prod = products.find((item) => item._id === productId);
     if (prod) {
       setProductData(prod);
       setImage(prod.image[0]);
-      setSize(prod.sizes && prod.sizes[0] ? prod.sizes[0] : '');
-      setColor(prod.colors && prod.colors[0] ? prod.colors[0] : 'Pink');
+      // Keep a saved pick if it's still valid for this product, otherwise default to the first option.
+      setSize(prev => (prod.sizes?.includes(prev) ? prev : (prod.sizes?.[0] || '')));
+      setColor(prev => (prod.colors?.includes(prev) ? prev : (prod.colors?.[0] || 'Pink')));
     }
   }, [productId, products]);
 
   const addReview = (review) => {
-    setReviews([review, ...reviews]);
+    setMyReviews(prev => [review, ...prev]);
   };
 
   const deleteReview = (reviewId) => {
-    setReviews(reviews.filter(r => r.id !== reviewId));
+    setMyReviews(prev => prev.filter(r => r.id !== reviewId));
   };
 
   // Overall rating: the product's stored rating, blended with any reviews the shopper adds here.
