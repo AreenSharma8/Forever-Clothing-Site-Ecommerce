@@ -3,6 +3,7 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { shippingFor } from "../assets/shipping";
+import usePersistentState from "../hooks/usePersistentState";
 
 export const ShopContext = createContext();
 
@@ -12,8 +13,9 @@ const ShopContextProvider = (props) => {
     // Delivery fee for the current cart (free from ₹1,500 - see assets/shipping.js)
     const getDeliveryFee = () => shippingFor(getCartAmount());
     const backendUrl = import.meta.env.VITE_BACKEND_URL;
-    const [search, setSearch] = useState('');
-    const [showSearch, setShowSearch] = useState(false);
+    // Search text and whether the search bar is open survive a refresh (this tab only).
+    const [search, setSearch] = usePersistentState('kana:search', '');
+    const [showSearch, setShowSearch] = usePersistentState('kana:showSearch', false);
     const [cartItems, setCartItems] = useState(() => {
         const savedCart = localStorage.getItem('cartItems');
         return savedCart ? JSON.parse(savedCart) : {};
@@ -147,11 +149,9 @@ const ShopContextProvider = (props) => {
 
         if (token) {
             try {
-                // Get userId from token or localStorage if stored there
-                const userId = localStorage.getItem('userId'); // Assuming you store userId
-
+                // The server identifies the user from the token.
                 await axios.post(backendUrl + '/api/cart/update',
-                    { itemId, size, quantity, userId }, // Include userId
+                    { itemId, size, quantity },
                     { headers: { token } }
                 );
             } catch (error) {
@@ -193,15 +193,35 @@ const ShopContextProvider = (props) => {
         }
     };
 
+    // Loads the saved cart and merges it with the cart kept in this browser (higher quantity wins),
+    // so a refresh or sign-in never empties the cart. Saves the merged cart back if they differed.
     const getUserCart = async () => {
         try {
             const response = await axios.get(`${backendUrl}/api/cart/get`, { headers: { token } });
-            if (response.data.success) {
-                setCartItems(response.data.cartData);
+            if (!response.data.success) return;
+
+            const serverCart = response.data.cartData || {};
+            let localCart = {};
+            try { localCart = JSON.parse(localStorage.getItem('cartItems')) || {}; } catch { /* ignore */ }
+
+            const merged = structuredClone(serverCart);
+            for (const id in localCart) {
+                for (const size in localCart[id]) {
+                    const qty = Number(localCart[id][size]) || 0;
+                    if (qty > 0 && qty > (merged[id]?.[size] || 0)) {
+                        merged[id] = merged[id] || {};
+                        merged[id][size] = qty;
+                    }
+                }
+            }
+            setCartItems(merged);
+
+            if (JSON.stringify(merged) !== JSON.stringify(serverCart)) {
+                await axios.post(`${backendUrl}/api/cart/set`, { cartData: merged }, { headers: { token } });
             }
         } catch (error) {
             console.log(error);
-            toast.error(error.message)
+            // Keep the browser's cart if the server can't be reached.
         }
     }
 
